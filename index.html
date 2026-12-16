@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cruciverba di Natale 7x7</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 12px; background: #141c18; color: #f4f7f5; display: flex; justify-content: center; }
+    .box { max-width: 420px; width: 100%; }
+    h1 { margin: 0 0 4px; font-size: 1.35rem; color: #e6b85c; text-align: center; }
+    .sub { margin: 0 0 10px; font-size: 0.82rem; color: #a3b5ab; text-align: center; }
+    .card { background: #1e2a24; border: 1px solid #32453b; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .live-clue {
+      background: #131b17; border-left: 4px solid #e6b85c; padding: 8px 10px;
+      border-radius: 6px; font-size: 0.86rem; min-height: 44px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .dir-btn {
+      background: #2c3e35; color: #e6b85c; border: 1px solid #456153;
+      padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
+      background: #0d120f; padding: 4px; border-radius: 8px; border: 2px solid #c0392b;
+      max-width: 340px; margin: 0 auto;
+    }
+    .cell { position: relative; aspect-ratio: 1; background: #fff; border-radius: 4px; }
+    .cell.blk { background: #111814; }
+    .cell span {
+      position: absolute; top: 2px; left: 3px; font-size: 0.65rem;
+      font-weight: 800; color: #c0392b; pointer-events: none; z-index: 2; line-height: 1;
+    }
+    .cell input {
+      width: 100%; height: 100%; border: none; background: transparent;
+      text-align: center; font-size: 1.25rem; font-weight: 800; color: #141c18;
+      text-transform: uppercase; padding: 8px 0 0 0; outline: none; border-radius: 4px;
+    }
+    .cell.hi input { background: #fef5e7; }
+    .cell input:focus { background: #fad7a0 !important; box-shadow: inset 0 0 0 2px #d35400; }
+    .cell.ok input { background: #d4efdf !important; color: #196f3d; }
+    .cell.err input { background: #fadbd8 !important; color: #922b21; }
+    h2 { margin: 8px 0 4px; font-size: 0.95rem; color: #e6b85c; }
+    ul { margin: 0 0 8px; padding-left: 18px; font-size: 0.85rem; line-height: 1.45; }
+    li { margin-bottom: 3px; }
+    .btns { display: flex; gap: 10px; margin-top: 10px; }
+    button.act { flex: 1; padding: 11px; border: none; border-radius: 10px; font-size: 0.92rem; font-weight: 700; }
+    .b-rst { background: #2c3e35; color: #fff; }
+    .b-chk { background: #c0392b; color: #fff; }
+    #fb { margin-top: 10px; padding: 10px; border-radius: 10px; font-size: 0.88rem; text-align: center; display: none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>🎄 Cruciverba di Natale 7×7</h1>
+    <p class="sub">Tocca una casella per leggere la definizione e scrivere.</p>
+
+    <div class="card">
+      <div class="live-clue">
+        <span id="clueBox">Tocca una casella bianca</span>
+        <button class="dir-btn" id="dirBtn">➡️ Orizz.</button>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="btns">
+        <button class="b-rst" id="btnRst">Azzera</button>
+        <button class="b-chk" id="btnChk">Verifica</button>
+      </div>
+      <div id="fb"></div>
+    </div>
+
+    <div class="card">
+      <h2>➡️ Orizzontali</h2>
+      <ul>
+        <li><b>1.</b> La festa del 25 dicembre (6)</li>
+        <li><b>5.</b> Il destino, la fortuna (5)</li>
+        <li><b>6.</b> Regalo che si scarta a Natale (4)</li>
+        <li><b>7.</b> Brilla in cima all'albero (6)</li>
+      </ul>
+      <h2>⬇️ Verticali</h2>
+      <ul>
+        <li><b>1.</b> Quello rosso della renna Rudolph (4)</li>
+        <li><b>2.</b> Dolce natalizio con mandorle e miele (7)</li>
+        <li><b>3.</b> Felice e gioioso, come l'augurio delle feste (5)</li>
+        <li><b>4.</b> L'albero che si addobba a Natale (5)</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const G = [
+      "NATALE#",
+      "A#O#I#A",
+      "SORTE#B",
+      "O#R#T#E",
+      "#DONO#T",
+      "##N###E",
+      "STELLA#"
+    ];
+    const NUMS = { "0-0":1, "0-2":2, "0-4":3, "1-6":4, "2-0":5, "4-1":6, "6-0":7 };
+    const CLUES = {
+      "H-0": "1 Orizz: La festa del 25 dicembre (6)",
+      "H-2": "5 Orizz: Il destino, la fortuna (5)",
+      "H-4": "6 Orizz: Regalo che si scarta a Natale (4)",
+      "H-6": "7 Orizz: Brilla in cima all'albero (6)",
+      "V-0": "1 Vert: Quello rosso della renna Rudolph (4)",
+      "V-2": "2 Vert: Dolce natalizio con mandorle e miele (7)",
+      "V-4": "3 Vert: Felice e gioioso, come l'augurio delle feste (5)",
+      "V-6": "4 Vert: L'albero che si addobba a Natale (5)"
+    };
+
+    let dir = "H", curR = 0, curC = 0;
+    const grid = document.getElementById("grid");
+    const clueBox = document.getElementById("clueBox");
+    const dirBtn = document.getElementById("dirBtn");
+    const inputs = {};
+
+    function updateUI(r, c) {
+      curR = r; curC = c;
+      document.querySelectorAll(".cell").forEach(el => el.classList.remove("hi"));
+      if (dir === "H" && !CLUES["H-" + r] && CLUES["V-" + c]) dir = "V";
+      if (dir === "V" && !CLUES["V-" + c] && CLUES["H-" + r]) dir = "H";
+      dirBtn.textContent = dir === "H" ? "➡️ Orizz." : "⬇️ Vert.";
+      clueBox.textContent = (dir === "H" ? CLUES["H-" + r] : CLUES["V-" + c]) || "Scrivi la lettera";
+
+      for (let i = 0; i < 7; i++) {
+        const k = dir === "H" ? `${r}-${i}` : `${i}-${c}`;
+        if (inputs[k]) inputs[k].parentElement.classList.add("hi");
+      }
+    }
+
+    dirBtn.onclick = () => {
+      dir = dir === "H" ? "V" : "H";
+      updateUI(curR, curC);
+      if (inputs[`${curR}-${curC}`]) inputs[`${curR}-${curC}`].focus();
+    };
+
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        const ch = G[r][c];
+        const cell = document.createElement("div");
+        if (ch === "#") {
+          cell.className = "cell blk";
+        } else {
+          cell.className = "cell";
+          const k = `${r}-${c}`;
+          if (NUMS[k]) {
+            const sp = document.createElement("span");
+            sp.textContent = NUMS[k];
+            cell.appendChild(sp);
+          }
+          const inp = document.createElement("input");
+          inp.maxLength = 1;
+          inp.dataset.ans = ch;
+          inputs[k] = inp;
+
+          inp.onfocus = () => updateUI(r, c);
+          inp.oninput = (e) => {
+            cell.classList.remove("ok", "err");
+            document.getElementById("fb").style.display = "none";
+            if (e.target.value.length === 1) {
+              const nk = dir === "H" ? `${r}-${c + 1}` : `${r + 1}-${c}`;
+              if (inputs[nk]) inputs[nk].focus();
+            }
+          };
+          inp.onkeydown = (e) => {
+            if (e.key === "Backspace" && !e.target.value) {
+              const pk = dir === "H" ? `${r}-${c - 1}` : `${r - 1}-${c}`;
+              if (inputs[pk]) inputs[pk].focus();
+            }
+          };
+          cell.appendChild(inp);
+        }
+        grid.appendChild(cell);
+      }
+    }
+
+    document.getElementById("btnRst").onclick = () => {
+      Object.values(inputs).forEach(i => { i.value = ""; i.parentElement.classList.remove("ok", "err"); });
+      document.getElementById("fb").style.display = "none";
+    };
+
+    document.getElementById("btnChk").onclick = () => {
+      let tot = 0, ok = 0;
+      Object.values(inputs).forEach(i => {
+        tot++;
+        const v = i.value.trim().toUpperCase();
+        i.parentElement.classList.remove("ok", "err");
+        if (v === i.dataset.ans) { ok++; i.parentElement.classList.add("ok"); }
+        else if (v !== "") i.parentElement.classList.add("err");
+      });
+      const fb = document.getElementById("fb");
+      fb.style.display = "block";
+      if (ok === tot) {
+        fb.style.background = "rgba(46,204,113,0.25)"; fb.style.color = "#a3f7bf";
+        fb.innerHTML = "<b>🎅 Buon Natale!</b> Cruciverba completato!";
+      } else {
+        fb.style.background = "rgba(231,76,60,0.25)"; fb.style.color = "#ffb3ab";
+        fb.innerHTML = `Hai indovinato <b>${ok}</b> lettere su <b>${tot}</b>.`;
+      }
+    };
+  </script>
+</body>
+</html>
